@@ -16,12 +16,13 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Messages
         public override byte CustomMsgId => 68;
         public override bool SkipEncryption { get => true; set { } }
 
-        public string MapFilename { get; set; }
-        public string MapName { get; set; }
+        public uint HostClientId { get; set; }
         public ushort Offset { get; set; }
         public ushort TotalCount { get; set; }
         public ushort Count { get; set; }
         public ushort MissionType { get; set; }
+        public string MapFilename { get; set; }
+        public string MapName { get; set; }
         public List<RaidsContractRule> ContractRules { get; set; } = new List<RaidsContractRule>();
 
         public override void Deserialize(MessageReader reader)
@@ -29,12 +30,13 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Messages
             base.Deserialize(reader);
 
             var start = reader.BaseStream.Position;
-            MapFilename = reader.ReadString(64);
-            MapName = reader.ReadString(32);
+            HostClientId = reader.ReadUInt32();
             Offset = reader.ReadUInt16();
             TotalCount = reader.ReadUInt16();
             Count = reader.ReadUInt16();
             MissionType = reader.ReadUInt16();
+            MapFilename = reader.ReadString(64);
+            MapName = reader.ReadString(32);
             if (TotalCount > MAX_CONTRACTS || Count > MAX_RULES_PER_PAGE || Offset > TotalCount || Count > TotalCount - Offset)
                 throw new InvalidDataException("Invalid contract rule page.");
 

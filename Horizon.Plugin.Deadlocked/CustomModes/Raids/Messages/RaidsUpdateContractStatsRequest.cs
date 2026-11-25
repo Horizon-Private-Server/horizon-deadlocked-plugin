@@ -15,6 +15,7 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Messages
         public uint OwnerAccountId { get; set; }
         public uint Sequence { get; set; }
         public uint Count { get; set; }
+        public uint HostClientId { get; set; }
         public List<ContractStat> Contracts { get; set; } = new List<ContractStat>();
 
         public class ContractStat
@@ -34,6 +35,7 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Messages
             OwnerAccountId = reader.ReadUInt32();
             Sequence = reader.ReadUInt32();
             Count = reader.ReadUInt32();
+            HostClientId = reader.ReadUInt32();
             if (Count > 3)
                 throw new InvalidDataException("Invalid contract progress count.");
 

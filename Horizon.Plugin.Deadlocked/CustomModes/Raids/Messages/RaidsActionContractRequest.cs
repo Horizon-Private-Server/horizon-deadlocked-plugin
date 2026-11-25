@@ -12,6 +12,7 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Messages
         public uint ContractUid { get; set; }
         public uint OwnerAccountId { get; set; }
         public uint RequestId { get; set; }
+        public uint HostClientId { get; set; }
         public ContractActions Action { get; set; }
 
         public enum ContractActions
@@ -33,6 +34,7 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Messages
             OwnerAccountId = reader.ReadUInt32();
             RequestId = reader.ReadUInt32();
             Action = (ContractActions)reader.ReadUInt32();
+            HostClientId = reader.ReadUInt32();
         }
 
         protected override void SerializePayload(MessageWriter writer)

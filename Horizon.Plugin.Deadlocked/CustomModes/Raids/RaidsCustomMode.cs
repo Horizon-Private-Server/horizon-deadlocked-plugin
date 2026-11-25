@@ -32,6 +32,16 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids
             return bank;
         }
 
+        private static ClientObject GetHost(ClientObject client, uint hostClientId)
+        {
+            var game = client.CurrentGame;
+            if (game == null || hostClientId >= 256) return null;
+
+            // The game reports its elected session master; DME slots can be reused out of join order.
+            return game.Clients.FirstOrDefault(c => c.InGame && c.DmeId == hostClientId
+                && c.Client?.IsConnected == true && c.Client.CurrentGame == game)?.Client;
+        }
+
         private static IEnumerable<ClientObject> GetParty(ClientObject client)
         {
             return client.CurrentGame.Clients.Select(c => c.Client).Where(c => c != null);

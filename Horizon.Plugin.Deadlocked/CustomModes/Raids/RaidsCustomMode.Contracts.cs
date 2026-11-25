@@ -16,7 +16,7 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids
 
         public void OnClientRequestContracts(RaidsGetContractsRequest request, ClientObject client, GameMetadata metadata)
         {
-            if (client.CurrentGame?.Host == null
+            if (client.CurrentGame == null
                 || request.Difficulty >= 5
                 || request.PartySize < 1 || request.PartySize > 5
                 || !Enum.IsDefined(request.Flags))
@@ -24,7 +24,8 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids
 
             lock (_contractLock)
             {
-                var host = client.CurrentGame.Host;
+                var host = GetHost(client, request.HostClientId);
+                if (host == null) return;
                 var bank = GetBank(host);
                 if (bank == null) return;
 
@@ -52,17 +53,19 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids
                     NotifyPartyContractClaim(client, new RaidsActionContractRequest());
 
                 // send requested page
-                SendContractPage(client, request);
+                SendContractPage(client, request, host);
             }
         }
 
         public void OnClientUpdateContractStats(RaidsUpdateContractStatsRequest request, ClientObject client, GameMetadata metadata)
         {
             // only the host can report progress for its boards
-            if (client.CurrentGame?.Host != client || request.OwnerAccountId != client.AccountId || request.Count > 3) return;
+            if (client.CurrentGame == null || request.OwnerAccountId != client.AccountId || request.Count > 3) return;
 
             lock (_contractLock)
             {
+                if (GetHost(client, request.HostClientId) != client) return;
+
                 var bank = GetBank(client);
                 var board = bank?.ContractStore.Boards.Values.FirstOrDefault(b => b.BoardId == request.BoardId);
                 if (board == null) return;
@@ -118,7 +121,7 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids
 
         public void OnClientActionContract(RaidsActionContractRequest request, ClientObject client, GameMetadata metadata)
         {
-            if (client.CurrentGame?.Host == null
+            if (client.CurrentGame == null
                 || (request.Action != RaidsActionContractRequest.ContractActions.Complete
                     && request.Action != RaidsActionContractRequest.ContractActions.DismissExpired
                     && request.Action != RaidsActionContractRequest.ContractActions.ClaimPartyRewards
@@ -129,7 +132,8 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids
             lock (_contractLock)
             {
                 var bank = GetBank(client);
-                var host = client.CurrentGame.Host;
+                var host = GetHost(client, request.HostClientId);
+                if (host == null) return;
                 var hostBank = GetBank(host);
                 if (bank == null || hostBank == null) return;
 
@@ -197,7 +201,8 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids
                     var dismissed = false;
                     var board = hostBank.ContractStore.Boards.Values.FirstOrDefault(b => b.Contracts.Any(c => c.Uid == request.ContractUid));
                     var contract = board?.Contracts.FirstOrDefault(c => c.Uid == request.ContractUid);
-                    if (contract?.IsExpired(now) == true && hostBank.MapStats.TryGetValue(board.MapFilename, out var map))
+                    if (request.OwnerAccountId == host.AccountId && contract?.IsExpired(now) == true
+                        && hostBank.MapStats.TryGetValue(board.MapFilename, out var map))
                     {
                         dismissed = hostBank.ContractStore.Replace(board, contract.Uid, (uint)host.AccountId, map.ContractRules,
                             ContractLevels(host), now, RaidsAccount.GetAccountLevelFromXp(hostBank.Account.Experience) + 1);
@@ -263,14 +268,15 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids
 
         public void OnClientUpdateMapContractRules(RaidsUpdateMapContractRulesRequest request, ClientObject client, GameMetadata metadata)
         {
-            if (client.CurrentGame?.Host == null
+            if (client.CurrentGame == null
                 || string.IsNullOrWhiteSpace(request.MapFilename)
                 || request.MissionType > (ushort)RaidsMissionType.Minigame)
                 return;
 
             lock (_contractLock)
             {
-                var host = client.CurrentGame.Host;
+                var host = GetHost(client, request.HostClientId);
+                if (host == null) return;
                 var bank = GetBank(host);
                 var key = (host.AccountId, request.MapFilename, client.AccountId);
 
@@ -407,9 +413,8 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids
             client.Queue(new RaidsContractResponse { ResponseId = request.CustomMsgId, Payload = stream.ToArray() });
         }
 
-        private void SendContractPage(ClientObject client, RaidsGetContractsRequest request)
+        private void SendContractPage(ClientObject client, RaidsGetContractsRequest request, ClientObject owner)
         {
-            var owner = client.CurrentGame?.Host;
             var bank = GetBank(client);
             var ownerBank = owner == null ? null : GetBank(owner);
             if (bank == null || ownerBank == null || request.Difficulty >= 5) return;
@@ -464,9 +469,10 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids
             {
                 // board header
                 writer.Write(board.BoardId);
-                writer.Write((uint)client.CurrentGame.Host.AccountId);
+                writer.Write(request.OwnerAccountId);
                 writer.Write(board.Sequence);
                 writer.Write((uint)board.Contracts.Count);
+                writer.Write(request.HostClientId);
 
                 // progress is shared, but claim status belongs to each client
                 foreach (var contract in board.Contracts)
