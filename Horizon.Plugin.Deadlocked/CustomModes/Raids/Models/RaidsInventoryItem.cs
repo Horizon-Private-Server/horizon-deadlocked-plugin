@@ -15,12 +15,12 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
         private static readonly Gadgets[] _weaponGadgetIds = new Gadgets[] { Gadgets.Vipers, Gadgets.MagmaCannon, Gadgets.Arbiter, Gadgets.Fusion, Gadgets.MineLauncher, Gadgets.B6, Gadgets.Flail, Gadgets.Holoshields };
         private static readonly Dictionary<Gadgets, float> _baseDamages = new Dictionary<Gadgets, float>()
         {
-            { Gadgets.Vipers, 5 },
+            { Gadgets.Vipers, 7 },
             { Gadgets.MagmaCannon, 25 },
-            { Gadgets.Arbiter, 50 },
+            { Gadgets.Arbiter, 75 },
             { Gadgets.Fusion, 75 },
-            { Gadgets.MineLauncher, 25 },
-            { Gadgets.B6, 50 },
+            { Gadgets.MineLauncher, 40 },
+            { Gadgets.B6, 75 },
             { Gadgets.Flail, 30 },
             { Gadgets.Holoshields, 15 },
         };
@@ -31,7 +31,7 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
             { Gadgets.Arbiter, 1.5f },
             { Gadgets.Fusion, 1.5f },
             { Gadgets.MineLauncher, 0.5f },
-            { Gadgets.B6, 1.0f },
+            { Gadgets.B6, 1.25f },
             { Gadgets.Flail, 1.0f },
             { Gadgets.Holoshields, 1.0f },
         };

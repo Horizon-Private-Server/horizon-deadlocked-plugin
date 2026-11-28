@@ -26,6 +26,7 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids
                 if (request.Type == RaidsGenerateLootDropRequest.GenerateLootDropRequestType.MobDeath
                     || request.Type == RaidsGenerateLootDropRequest.GenerateLootDropRequestType.MissionCompleteEvent)
                     bank.PlayerStats.RecordLootDrop(drop);
+                    
                 bank.TimeLastMobDeathLootDrop = DateTime.UtcNow;
                 Player.SavePlayerMetadata(client);
 
