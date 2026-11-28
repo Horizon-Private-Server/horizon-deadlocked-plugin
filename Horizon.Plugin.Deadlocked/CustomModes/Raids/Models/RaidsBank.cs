@@ -8,7 +8,7 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
 {
     public partial class RaidsBank
     {
-        public const int RAIDS_BANK_VERSION = 9;
+        public const int RAIDS_BANK_VERSION = 10;
 
         public int Version { get; set; } = 0;
         public RaidsInventory Inventory { get; set; } = new RaidsInventory();
@@ -250,6 +250,17 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
                         {
                             // discard old offers and receipts without reusing their ids
                             ContractStore = new RaidsContractStore { NextUid = ContractStore.NextUid };
+                            break;
+                        }
+                    case 10: // guarantee 100% crit for existing mythic weapons
+                        {
+                            foreach (var item in Inventory.AllItems)
+                            {
+                                if (item == null || !item.IsWeapon() || item.WeaponData == null) continue;
+                                if (RaidsInventoryItem.GetRarityFromQuality(item.Quality) != RaidsItemRarity.Mythic) continue;
+
+                                item.WeaponData.CritChance = byte.MaxValue;
+                            }
                             break;
                         }
                 }

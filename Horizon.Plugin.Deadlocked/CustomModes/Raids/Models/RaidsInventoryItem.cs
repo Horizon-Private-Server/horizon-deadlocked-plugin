@@ -369,7 +369,9 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
             }
 
             // crit
-            if (_rng.NextDouble() < critChances[rarity])
+            if (rarity == (int)RaidsItemRarity.Mythic)
+                drop.WeaponData.CritChance = byte.MaxValue;
+            else if (_rng.NextDouble() < critChances[rarity])
                 drop.WeaponData.CritChance = (byte)(_rng.NextDouble() * drop.Quality);
 
             // damage
