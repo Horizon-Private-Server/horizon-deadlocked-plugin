@@ -69,7 +69,9 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
         Rngesus = 58,
         NvidiaShareholder = 59,
         CircularFinancer = 60,
-        Count = 61
+        GraveyardBully = 61,
+        Undertaker = 62,
+        Count
     }
 
     public static class RaidsTitles
@@ -142,6 +144,8 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
             [RaidsPlayerTitle.Rngesus] = 50_000_000,
             [RaidsPlayerTitle.NvidiaShareholder] = 1_000_000_000,
             [RaidsPlayerTitle.CircularFinancer] = 250_000_000,
+            [RaidsPlayerTitle.GraveyardBully] = 10_000_000,
+            [RaidsPlayerTitle.Undertaker] = 25_000_000,
         };
 
         // Combine up to MAX_REQUIREMENTS rules. An empty list allows purchase without prerequisites.
@@ -249,6 +253,8 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
             [RaidsPlayerTitle.Rngesus] = [new RaidsLootDropsRequirement(10, rarity: RaidsItemRarity.Mythic)],
             [RaidsPlayerTitle.NvidiaShareholder] = [],
             [RaidsPlayerTitle.CircularFinancer] = [],
+            [RaidsPlayerTitle.GraveyardBully] = [new RaidsCustomStatRequirement("raids_catacrom", "arena_waves", 100, "Arena waves completed")],
+            [RaidsPlayerTitle.Undertaker] = [new RaidsCustomStatRequirement("raids_catacrom", "arena_waves", 250, "Arena waves completed")],
         };
 
         static RaidsTitles()
