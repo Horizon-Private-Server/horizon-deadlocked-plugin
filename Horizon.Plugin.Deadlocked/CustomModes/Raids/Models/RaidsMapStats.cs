@@ -1,3 +1,4 @@
+using System;
 using Server.Common.Stream;
 using System.Collections.Generic;
 using System.IO;
@@ -22,6 +23,10 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
         public RaidsMissionType MissionType { get; set; } = RaidsMissionType.Hub;
 
         public List<RaidsContractRule> ContractRules { get; set; } = new List<RaidsContractRule>();
+
+        public Dictionary<string, int> CustomStats { get; set; } = new(StringComparer.Ordinal);
+
+        public int GetCustomStat(string key) => CustomStats.GetValueOrDefault(key);
 
         public static uint CountCompleted(uint mask, int count)
         {

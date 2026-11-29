@@ -978,6 +978,17 @@ namespace Horizon.Plugin.Deadlocked
                                     mode.OnClientConsumableAction(request, msg.Player, metadata);
                                     break;
                                 }
+                            case 81: // raids sync custom stats
+                                {
+                                    var request = new RaidsSyncStatsRequest();
+                                    request.Deserialize(reader);
+                                    if (msg.Player.CurrentGame == null) break;
+                                    var metadata = await Game.GetGameMetadata(msg.Player.CurrentGame);
+                                    if (metadata == null || metadata.GetRealCustomModeId() != CustomModeId.CMODE_ID_RAIDS) break;
+                                    var mode = Modes.FindCustomModeById(CustomModeId.CMODE_ID_RAIDS) as RaidsCustomMode;
+                                    mode.OnClientSyncStats(request, msg.Player);
+                                    break;
+                                }
                             default:
                                 {
                                     Host.Log(InternalLogLevel.WARN, $"Unhandled custom msg id {customMsgId}: {msg}");
