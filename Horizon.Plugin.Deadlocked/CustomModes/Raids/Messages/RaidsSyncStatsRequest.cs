@@ -9,7 +9,7 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Messages
 {
     public class RaidsSyncStatsRequest : BasePluginMessage
     {
-        public const int MaxStats = 32;
+        public const int MaxStats = 16;
         public const int PageSize = 10;
         public const int StorageKeySize = 32;
 
