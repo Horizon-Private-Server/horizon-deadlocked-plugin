@@ -150,6 +150,7 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids
                         writer.Write(inHub ? (uint)hostBank.ContractStore.Boards.Values
                             .Where(b => hostBank.MapStats.ContainsKey(b.MapFilename))
                             .Sum(b => b.Contracts.Count(c => !c.Completed && c.ExpiresUtc <= now)) : 0u);
+                        writer.Write(bank.ContractStore.CompletedCount);
                     });
                 }
                 else if (request.Action == RaidsActionContractRequest.ContractActions.ProcessAll)
@@ -442,6 +443,7 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids
                 writer.Write((uint)(owner.AccountId));
                 writer.Write(board?.Sequence ?? 0);
                 writer.Write(request.RequestId);
+                writer.Write(bank.ContractStore.CompletedCount);
                 writer.Write((ushort)Math.Min(ushort.MaxValue, receipts.Count));
                 writer.Write(request.Difficulty);
                 writer.Write((byte)contracts.Count);
@@ -502,6 +504,7 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids
 
                 // pad unused progress slots
                 writer.Write(new byte[(3 - board.Contracts.Count) * 12]);
+                writer.Write(bank.ContractStore.CompletedCount);
             });
         }
     }
