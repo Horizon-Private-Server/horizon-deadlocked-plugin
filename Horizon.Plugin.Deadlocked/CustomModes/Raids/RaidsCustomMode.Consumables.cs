@@ -27,7 +27,7 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids
                 var type = (RaidsMiscItemType)request.Argument;
                 uint result = request.Action switch
                 {
-                    0 when inHub => HandleConsumablePurchase(bank, type),
+                    0 => ApplyConsumablePurchase(bank, type, request.Count, request.Bolts),
                     1 when inHub => HandleConsumableActivation(bank, type),
                     2 => HandleConsumableStatus(),
                     _ => 0u
@@ -37,25 +37,24 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids
             }
         }
 
-        private static uint HandleConsumablePurchase(RaidsBank bank, RaidsMiscItemType type)
+        private static uint ApplyConsumablePurchase(RaidsBank bank, RaidsMiscItemType type, uint count, uint bolts)
         {
-            var price = RaidsConsumables.ConsumablePrice(type);
-            if (price == 0 || bank.Account.Bolts < price) return 0;
+            if (!RaidsConsumables.GetConsumableType(type).HasValue) return 0;
 
-            var stack = bank.Inventory.AllItems.FirstOrDefault(x => RaidsConsumables.IsStoreConsumable(x)
-                && x.MiscData.Type == type);
-            if (stack?.MiscData.Count == uint.MaxValue) return 0;
-
-            bank.Account.Bolts -= price;
-            if (stack != null)
+            // the client supplies the completed purchase, including its wallet and total quantity
+            var stacks = bank.Inventory.AllItems.Where(x => RaidsConsumables.IsConsumable(x)
+                && x.MiscData.Type == type).ToList();
+            if (stacks.Count > 0)
             {
-                ++stack.MiscData.Count;
-                if (stack.Notify != 2) stack.Notify = 1;
+                stacks[0].MiscData.Count = count;
+                if (stacks[0].Notify != 2) stacks[0].Notify = 1;
+                foreach (var duplicate in stacks.Skip(1)) bank.Inventory.AllItems.Remove(duplicate);
             }
             else bank.Add(new RaidsInventoryItem {
                 Type = RaidsItemType.Misc, Notify = 1,
-                MiscData = new RaidsInventoryItem.ItemMiscData { Type = type, Count = 1 }
+                MiscData = new RaidsInventoryItem.ItemMiscData { Type = type, Count = count }
             });
+            bank.Account.Bolts = bolts;
             return 1;
         }
 

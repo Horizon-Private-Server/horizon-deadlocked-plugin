@@ -22,38 +22,31 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids
                     return;
                 }
 
-                uint result = metadata?.CustomMapConfig?.Filename == HUB_MAP_FILENAME
-                    ? request.Action switch
-                    {
-                        0 => HandleTitlePurchase(bank, request.Argument),
-                        1 => HandleTitleEquip(bank.Account, request.Argument),
-                        2 => HandleTitleStatus(request.Argument),
-                        _ => 0u
-                    }
-                    : 0u;
+                uint result = request.Action switch
+                {
+                    0 => ApplyTitlePurchase(bank.Account, request.Argument, request.Bolts),
+                    1 => ApplyTitleEquip(bank.Account, request.Argument),
+                    2 => HandleTitleStatus(request.Argument),
+                    _ => 0u
+                };
 
                 SendTitleActionReply(request, client, bank, result);
             }
         }
 
-        private static uint HandleTitlePurchase(RaidsBank bank, uint title)
+        private static uint ApplyTitlePurchase(RaidsAccount account, uint title, uint bolts)
         {
-            if (title == 0 || title >= (uint)RaidsPlayerTitle.Count
-                || !RaidsTitles.TitlePrices.TryGetValue((RaidsPlayerTitle)title, out var price)) return 0;
+            if (title == 0 || title >= (uint)RaidsPlayerTitle.Count) return 0;
 
-            var account = bank.Account;
-            if (account.HasTitle(title) || account.Bolts < price
-                || !RaidsTitles.MeetsTitleRequirements(bank, title)) return 0;
-
-            account.Bolts -= price;
+            account.Bolts = bolts;
             account.OwnedTitles |= (UInt128)1 << (int)title;
             account.EquippedTitle = (RaidsPlayerTitle)title;
             return 1;
         }
 
-        private static uint HandleTitleEquip(RaidsAccount account, uint title)
+        private static uint ApplyTitleEquip(RaidsAccount account, uint title)
         {
-            if (title >= (uint)RaidsPlayerTitle.Count || !account.HasTitle(title)) return 0;
+            if (title >= (uint)RaidsPlayerTitle.Count) return 0;
 
             account.EquippedTitle = (RaidsPlayerTitle)title;
             return 1;
