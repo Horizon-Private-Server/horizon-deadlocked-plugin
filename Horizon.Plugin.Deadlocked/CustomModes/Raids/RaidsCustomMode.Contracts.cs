@@ -126,7 +126,8 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids
                     && request.Action != RaidsActionContractRequest.ContractActions.DismissExpired
                     && request.Action != RaidsActionContractRequest.ContractActions.ClaimPartyRewards
                     && request.Action != RaidsActionContractRequest.ContractActions.ProcessAll
-                    && request.Action != RaidsActionContractRequest.ContractActions.GetStatus))
+                    && request.Action != RaidsActionContractRequest.ContractActions.GetStatus
+                    && request.Action != RaidsActionContractRequest.ContractActions.RefreshExpired))
                 return;
 
             lock (_contractLock)
@@ -153,6 +154,28 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids
                         writer.Write(bank.ContractStore.CompletedCount);
                     });
                 }
+                else if (request.Action == RaidsActionContractRequest.ContractActions.RefreshExpired)
+                {
+                    uint result = 0;
+                    if (client == host)
+                    {
+                        // startup and host promotion refresh only the active party boards
+                        result = 1;
+                        if (RefreshExpiredContracts(host, hostBank))
+                        {
+                            result |= 8;
+                            Player.SavePlayerMetadata(host);
+                        }
+                    }
+
+                    ContractReply(client, request, writer =>
+                    {
+                        writer.Write(request.RequestId);
+                        writer.Write(request.ContractUid);
+                        writer.Write(result);
+                        bank.Account.Serialize(writer);
+                    });
+                }
                 else if (request.Action == RaidsActionContractRequest.ContractActions.ProcessAll)
                 {
                     // clank collects saved rewards across every map and previous host
@@ -168,19 +191,7 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids
                         }
 
                         // refresh only unfinished expired offers on the shared host boards
-                        var now = DateTime.UtcNow;
-                        var levels = ContractLevels(host);
-                        var hostLevel = RaidsAccount.GetAccountLevelFromXp(hostBank.Account.Experience) + 1;
-                        foreach (var board in hostBank.ContractStore.Boards.Values)
-                        {
-                            if (!hostBank.MapStats.TryGetValue(board.MapFilename, out var map)) continue;
-                            foreach (var contract in board.Contracts.Where(c => !c.Completed && c.ExpiresUtc <= now).ToList())
-                            {
-                                hostBank.ContractStore.Replace(board, contract.Uid, (uint)host.AccountId, map.ContractRules,
-                                    levels, now, hostLevel);
-                                if (!board.Contracts.Any(c => c.Uid == contract.Uid)) result |= 8;
-                            }
-                        }
+                        if (RefreshExpiredContracts(host, hostBank)) result |= 8;
 
                         Player.SavePlayerMetadata(client);
                         if (host != client) Player.SavePlayerMetadata(host);
@@ -265,6 +276,22 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids
                     });
                 }
             }
+        }
+
+        private static bool RefreshExpiredContracts(ClientObject owner, RaidsBank bank)
+        {
+            var now = DateTime.UtcNow;
+            var levels = ContractLevels(owner);
+            var hostLevel = RaidsAccount.GetAccountLevelFromXp(bank.Account.Experience) + 1;
+            var changed = false;
+            foreach (var board in bank.ContractStore.Boards.Values)
+            {
+                if (!bank.MapStats.TryGetValue(board.MapFilename, out var map)) continue;
+                foreach (var contract in board.Contracts.Where(c => c.IsExpired(now)).ToList())
+                    changed |= bank.ContractStore.Replace(board, contract.Uid, (uint)owner.AccountId, map.ContractRules,
+                        levels, now, hostLevel);
+            }
+            return changed;
         }
 
         public void OnClientUpdateMapContractRules(RaidsUpdateMapContractRulesRequest request, ClientObject client, GameMetadata metadata)

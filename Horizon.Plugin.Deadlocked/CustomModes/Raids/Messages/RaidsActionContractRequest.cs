@@ -23,7 +23,8 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Messages
             DismissExpired,
             ClaimPartyRewards,
             ProcessAll = 5,
-            GetStatus = 6
+            GetStatus = 6,
+            RefreshExpired = 7
         }
 
         public override void Deserialize(MessageReader reader)
