@@ -71,7 +71,7 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
         {
             if (level <= 0) return 0;
             if (level > RaidsCustomMode.MAX_CLASS_LEVEL) level = RaidsCustomMode.MAX_CLASS_LEVEL;
-            return (ulong)((10 * (double)Math.Pow(level, 4) + 250 * level) * (double)ExperienceCurveMultiplier);
+            return (ulong)(40 * level * level * level + 250 * level);
         }
     }
 }
