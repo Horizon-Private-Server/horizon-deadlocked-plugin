@@ -378,9 +378,19 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
             var damageScale = _damageScales[drop.WeaponData.GadgetId] * _globalDamageScaleMultiplier;
             double damage = _baseDamages[drop.WeaponData.GadgetId];
             damage += damageScale * _damageCurveMultMax * Math.Pow(drop.WeaponData.Proficiency / 98.0, 2);
-            damage += damageScale * damage * 0.50 * (drop.Quality / 255.0) * _rng.NextDouble(); // up to +50% for higher rarity
-            damage += damageScale * damage * 0.1 * (_rng.NextDouble() - 0.5); // +/- 5%
-            damage += 10 * (_rng.NextDouble() - 0.5); // +/- 5 (good for early levels)
+            
+            // mythic vs regular damage scaling path
+            if (rarity == (int)RaidsItemRarity.Mythic)
+            {
+                damage += damageScale * damage * 1.00 * (drop.Quality / 255.0) * ((1 + _rng.NextDouble()) * 0.5); // 50-100% of the weapon damage scale
+            }
+            else
+            {
+                damage += damageScale * damage * 0.50 * (drop.Quality / 255.0) * _rng.NextDouble();
+                damage += damageScale * damage * 0.1 * (_rng.NextDouble() - 0.5); // +/- 5%
+                damage += 10 * (_rng.NextDouble() - 0.5); // +/- 5 (good for early levels)
+            }
+
             if (damage < _baseDamages[drop.WeaponData.GadgetId])
                 damage = _baseDamages[drop.WeaponData.GadgetId];
             drop.WeaponData.Damage = (int)damage;
