@@ -12,7 +12,7 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids
 {
     public partial class RaidsCustomMode : BaseCustomMode
     {
-        public const int MAX_CLASSES = 16;
+        public const int MAX_CLASSES = 5;
         public static readonly int MAX_CLASS_LEVEL = 30;
         public static readonly int MAX_ACCOUNT_LEVEL = 98;
         public static readonly int MAX_WEAPON_LEVEL = 98;

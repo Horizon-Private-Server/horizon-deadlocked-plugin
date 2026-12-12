@@ -80,19 +80,11 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
 
     public enum RaidsClassType
     {
-        Gunner = 0,
-        Melee = 1,
-        Grenadier = 2,
-        Support = 3,
-        Scout = 4,
-        Marksman = 5,
-        Bomber = 6,
-        Juggernaut = 7,
-        Demolitionist = 8,
-        FieldMedic = 9,
-        Infiltrator = 10,
-        Sharpshooter = 11,
-        Brawler = 12,
+        Sharpshooter = 0,
+        Demolitionist = 1,
+        Juggernaut = 2,
+        Infiltrator = 3,
+        FieldMedic = 4,
     };
 
     public enum RaidsItemType

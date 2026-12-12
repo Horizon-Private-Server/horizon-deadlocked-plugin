@@ -199,7 +199,24 @@ namespace Horizon.Plugin.Deadlocked
             if (_playerMetadatas.TryGetValue(client.AccountId, out var metadata) && metadata != null)
                 return metadata;
 
-            try { metadata = JsonConvert.DeserializeObject<PlayerMetadata>(client.Metadata); } catch (Exception) { }
+            if (string.IsNullOrWhiteSpace(client.Metadata))
+            {
+                metadata = new PlayerMetadata();
+            }
+            else
+            {
+                try
+                {
+                    metadata = JsonConvert.DeserializeObject<PlayerMetadata>(client.Metadata);
+                }
+                catch (Exception exception)
+                {
+                    // Never replace unreadable saved data with a fresh account.
+                    Plugin.Host.Log(DotNetty.Common.Internal.Logging.InternalLogLevel.ERROR,
+                        $"Unable to load player metadata for account {client.AccountId}; saved metadata was preserved. {exception}");
+                    throw;
+                }
+            }
             if (metadata == null)
                 metadata = new PlayerMetadata();
 

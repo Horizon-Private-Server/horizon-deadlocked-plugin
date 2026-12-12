@@ -10,7 +10,7 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
     {
         public const int SKILLS_COUNT = 4;
         public const int LEGACY_WEAPON_COUNT = 8;
-        public const int SERIALIZED_SIZE = 192;
+        public const int SERIALIZED_SIZE = 96;
 
         [JsonConverter(typeof(UInt128JsonConverter))]
         public UInt128 OwnedTitles { get; set; }
@@ -21,7 +21,7 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
         // saved metadata only; migration 5 still needs these for returning accounts
         public double[] WeaponXp { get; set; } = new double[LEGACY_WEAPON_COUNT];
         public double WeaponExperience { get; set; } = 0;
-        public RaidsClassType EquippedClass { get; set; } = RaidsClassType.Gunner;
+        public RaidsClassType EquippedClass { get; set; } = RaidsClassType.Sharpshooter;
         public Dictionary<RaidsClassType, RaidsClassStats> ClassStats { get; set; } = new Dictionary<RaidsClassType, RaidsClassStats>();
         public uint Bolts { get; set; } = 0;
         public RaidsUserSettings Settings { get; set; } = new RaidsUserSettings();
@@ -179,7 +179,7 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
             writer.Write(Bolts);
             writer.Write((int)EquippedClass);
             writer.Write((uint)EquippedTitle);
-            writer.Write(new byte[12]); // align the PS2 account to 16 bytes
+            writer.Write(new byte[4]); // align the PS2 account to 16 bytes
         }
 
         public void Deserialize(BinaryReader reader)
@@ -193,7 +193,7 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
             Bolts = reader.ReadUInt32();
             EquippedClass = (RaidsClassType)reader.ReadUInt32();
             EquippedTitle = (RaidsPlayerTitle)reader.ReadUInt32();
-            reader.ReadBytes(12); // 16-byte account alignment
+            reader.ReadBytes(4); // 16-byte account alignment
         }
     }
 }

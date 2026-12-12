@@ -7,28 +7,17 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
     public class RaidsClassProgression
     {
         public RaidsClassType ClassType { get; set; }
-        public int Tier { get; set; }
-        public decimal ExperienceCurveMultiplier { get; set; }
-        public Gadgets[] Weapons { get; set; }
-        public (RaidsClassType ClassType, int RequiredLevel)[] UnlockRules { get; set; }
+        public int RequiredHeroLevel { get; set; }
 
-        public RaidsClassProgression(RaidsClassType classType, decimal xpCurveMult, int tier, Gadgets[] weapons, (RaidsClassType ClassType, int RequiredLevel)[] unlockRules = null)
+        public RaidsClassProgression(RaidsClassType classType, int requiredHeroLevel = 0)
         {
             ClassType = classType;
-            Tier = tier;
-            ExperienceCurveMultiplier = xpCurveMult;
-            Weapons = weapons;
-            UnlockRules = unlockRules ?? [];
+            RequiredHeroLevel = requiredHeroLevel;
         }
 
         public bool IsUnlocked(RaidsAccount account)
         {
-            return UnlockRules.All(rule =>
-            {
-                var requiredClass = RaidsClasses.Definitions.FirstOrDefault(x => x.ClassType == rule.ClassType);
-                var xp = account.ClassStats?.GetValueOrDefault(rule.ClassType)?.Experience ?? 0;
-                return requiredClass != null && requiredClass.GetClassLevelFromXp(xp) >= rule.RequiredLevel;
-            });
+            return RaidsAccount.GetAccountLevelFromXp(account.Experience) + 1 >= RequiredHeroLevel;
         }
 
         public int GetClassLevelFromXp(ulong xp)
