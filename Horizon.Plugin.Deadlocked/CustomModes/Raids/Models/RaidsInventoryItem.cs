@@ -9,6 +9,7 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
 {
     public class RaidsInventoryItem
     {
+        private const int MythicAlphaModMinimum = 6;
         private static readonly Random _rng = new Random();
         private static readonly float _damageCurveMultMax = 10000;
         private static readonly float _globalDamageScaleMultiplier = 0.2f;
@@ -192,8 +193,7 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
 
         public static int GetRandomNumberOfAlphaMods(RaidsItemRarity rarity, int proficiency)
         {
-            // mythic is guaranteed # of alphamods equal to max of legendary
-            // mythic main benefit is being a v10
+            // mythics use the legendary upper budget with guaranteed minimums during allocation
             if (rarity == RaidsItemRarity.Mythic)
             {
                 return (2 * (int)Math.Pow(3, (int)RaidsItemRarity.Legendary)) + (proficiency / 25) + 2;
@@ -215,6 +215,50 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
             if (amodCount < minAmods) amodCount = minAmods;
 
             return amodCount;
+        }
+
+        private static void GenerateStandardAlphaMods(ItemWeaponData weapon, RaidsItemRarity rarity)
+        {
+            int amodCount = GetRandomNumberOfAlphaMods(rarity, weapon.Proficiency);
+            for (int i = 0; i < amodCount; ++i)
+            {
+                while (true)
+                {
+                    var amod = GetRandomAlphaMod(weapon.GadgetId);
+                    var amodIdx = (int)amod - 1;
+                    if (amod != AlphaMods.None)
+                    {
+                        if (weapon.AlphaModCounts[amodIdx] >= _gadgetAlphaModMax[amod]) continue;
+                        weapon.AlphaModCounts[amodIdx]++;
+                    }
+
+                    break;
+                }
+            }
+        }
+
+        private static void GenerateMythicAlphaMods(ItemWeaponData weapon)
+        {
+            int remaining = GetRandomNumberOfAlphaMods(RaidsItemRarity.Mythic, weapon.Proficiency);
+            var eligible = _gadgetAlphamods[weapon.GadgetId].ToList();
+
+            // minimums consume the same budget as the random allocations
+            foreach (var amod in eligible)
+            {
+                int count = Math.Min(MythicAlphaModMinimum, _gadgetAlphaModMax[amod]);
+                weapon.AlphaModCounts[(int)amod - 1] = (byte)count;
+                remaining -= count;
+            }
+
+            while (remaining > 0)
+            {
+                eligible.RemoveAll(amod => weapon.AlphaModCounts[(int)amod - 1] >= _gadgetAlphaModMax[amod]);
+                if (eligible.Count == 0) break;
+
+                var amod = eligible[_rng.Next(eligible.Count)];
+                weapon.AlphaModCounts[(int)amod - 1]++;
+                remaining--;
+            }
         }
 
         public static RaidsItemRarity GetRarityFromQuality(int quality)
@@ -396,22 +440,10 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
             drop.WeaponData.Damage = (int)damage;
 
             // alpha mods
-            int amodCount = GetRandomNumberOfAlphaMods((RaidsItemRarity)rarity, drop.WeaponData.Proficiency);
-            for (int i = 0; i < amodCount; ++i)
-            {
-                while (true)
-                {
-                    var amod = GetRandomAlphaMod(drop.WeaponData.GadgetId);
-                    var amodIdx = (int)amod - 1;
-                    if (amod != AlphaMods.None)
-                    {
-                        if (drop.WeaponData.AlphaModCounts[amodIdx] >= _gadgetAlphaModMax[amod]) continue;
-                        drop.WeaponData.AlphaModCounts[amodIdx]++;
-                    }
-
-                    break;
-                }
-            }
+            if (rarity == (int)RaidsItemRarity.Mythic)
+                GenerateMythicAlphaMods(drop.WeaponData);
+            else
+                GenerateStandardAlphaMods(drop.WeaponData, (RaidsItemRarity)rarity);
 
             drop.Price = ComputeSellPrice(drop);
             return drop;
