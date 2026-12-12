@@ -40,19 +40,16 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
             return RaidsClasses.Definitions.FirstOrDefault(x => x.ClassType == EquippedClass);
         }
 
-        public int GetClassSkillPoints(RaidsClassType classType)
+        public RaidsClassStats GetClassStats(RaidsClassType classType)
         {
-            var raidsClass = RaidsClasses.Definitions.FirstOrDefault(x => x.ClassType == classType);
-            if (raidsClass == null || !ClassStats.TryGetValue(classType, out var stats)) return 0;
-            return Math.Max(0, raidsClass.GetClassLevelFromXp(stats.Experience) - stats.SkillRanks.Values.Sum());
+            if (ClassStats.TryGetValue(classType, out var classStats))
+                return classStats;
+            return ClassStats[classType] = new RaidsClassStats();
         }
 
         public RaidsClassStats GetEquippedClassStats()
         {
-            if (ClassStats.TryGetValue(EquippedClass, out var classStats))
-                return classStats;
-
-            return ClassStats[EquippedClass] = new RaidsClassStats();
+            return GetClassStats(EquippedClass);
         }
 
         static double GetLevelFromXpQuadratic(double xp, double a, double b)

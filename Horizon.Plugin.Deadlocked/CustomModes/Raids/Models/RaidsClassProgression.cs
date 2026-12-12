@@ -21,34 +21,6 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
             UnlockRules = unlockRules ?? [];
         }
 
-        public Gadgets[] GetUnlockedWeapons(RaidsAccount account)
-        {
-            var skillRanks = account.ClassStats?.GetValueOrDefault(ClassType)?.SkillRanks;
-            if (skillRanks == null) return Weapons;
-
-            var weapons = Weapons.ToList();
-
-            // map code validates allocations; use this class's confirmed purchased ranks
-            foreach (var skill in skillRanks.Where(x => x.Value > 0))
-            {
-                Gadgets? weapon = (RaidsClassSkillId)skill.Key switch
-                {
-                    RaidsClassSkillId.ViperMaxRarity => Gadgets.Vipers,
-                    RaidsClassSkillId.MagmaCannonMaxRarity => Gadgets.MagmaCannon,
-                    RaidsClassSkillId.ArbiterMaxRarity => Gadgets.Arbiter,
-                    RaidsClassSkillId.FusionMaxRarity => Gadgets.Fusion,
-                    RaidsClassSkillId.MineLauncherMaxRarity => Gadgets.MineLauncher,
-                    RaidsClassSkillId.B6MaxRarity => Gadgets.B6,
-                    RaidsClassSkillId.FlailMaxRarity => Gadgets.Flail,
-                    RaidsClassSkillId.HoloshieldMaxRarity => Gadgets.Holoshields,
-                    _ => null,
-                };
-                if (weapon.HasValue && !weapons.Contains(weapon.Value))
-                    weapons.Add(weapon.Value);
-            }
-            return weapons.ToArray();
-        }
-
         public bool IsUnlocked(RaidsAccount account)
         {
             return UnlockRules.All(rule =>

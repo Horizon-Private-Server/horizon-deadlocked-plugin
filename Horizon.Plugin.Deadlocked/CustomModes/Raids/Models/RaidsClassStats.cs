@@ -1,28 +1,41 @@
-using System.Collections.Generic;
+using System;
 using System.IO;
-using System.Linq;
 
 namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
 {
     public class RaidsClassStats
     {
-        public const int MAX_SKILLS = 16;
+        public const int GRID_CELL_COUNT = 21 * 21;
+        public const int PURCHASED_CELLS_MASK_BYTES = (GRID_CELL_COUNT + 7) / 8;
+        public const int SERIALIZED_SIZE = sizeof(int) + PURCHASED_CELLS_MASK_BYTES;
 
         public ulong Experience { get; set; }
+        public byte[] PurchasedCellsMask { get; set; } = new byte[PURCHASED_CELLS_MASK_BYTES];
 
-        // numeric keys keep persisted allocations tied to stable skill IDs
-        public Dictionary<int, int> SkillRanks { get; set; } = [];
+        public bool PurchaseCell(int cellIndex)
+        {
+            // bound the storage write; the client owns purchase eligibility
+            if (cellIndex < 0 || cellIndex >= GRID_CELL_COUNT) return false;
+            if (PurchasedCellsMask == null || PurchasedCellsMask.Length != PURCHASED_CELLS_MASK_BYTES)
+            {
+                var mask = new byte[PURCHASED_CELLS_MASK_BYTES];
+                if (PurchasedCellsMask != null)
+                    Array.Copy(PurchasedCellsMask, mask, Math.Min(PurchasedCellsMask.Length, mask.Length));
+                PurchasedCellsMask = mask;
+            }
+
+            PurchasedCellsMask[cellIndex / 8] |= (byte)(1 << (cellIndex % 8));
+            return true;
+        }
 
         public static void Serialize(BinaryWriter writer, RaidsClassType classType, RaidsClassStats stats)
         {
             writer.Write((int)classType);
-
-            var ranks = stats?.SkillRanks.OrderBy(x => x.Key).ToArray() ?? [];
-            for (int i = 0; i < MAX_SKILLS; ++i)
-            {
-                writer.Write(i < ranks.Length ? (byte)ranks[i].Key : (byte)0);
-                writer.Write(i < ranks.Length ? (byte)ranks[i].Value : (byte)0);
-            }
+            var mask = new byte[PURCHASED_CELLS_MASK_BYTES];
+            if (stats?.PurchasedCellsMask != null)
+                Array.Copy(stats.PurchasedCellsMask, mask, Math.Min(stats.PurchasedCellsMask.Length, mask.Length));
+            
+            writer.Write(mask);
         }
     }
 }
