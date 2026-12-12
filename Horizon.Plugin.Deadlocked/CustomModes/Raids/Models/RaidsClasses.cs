@@ -15,21 +15,35 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
             new(RaidsClassType.FieldMedic, 40),
         ];
 
-        // Match the in-game class suffixes: level zero has no Roman numeral.
+        private const int LevelsPerDisplayTier = 10;
+
+        // Indexed by class id, matching the display titles in classes.c.
+        private static readonly string[][] DisplayNames =
+        [
+            ["Gunner", "Marksman", "Sharpshooter"],
+            ["Bomber", "Grenadier", "Demolitionist"],
+            ["Brawler", "Berserker", "Juggernaut"],
+            ["Scout", "Ranger", "Infiltrator"],
+            ["Support", "Combat Medic", "Field Medic"],
+        ];
+
+        // Level zero has no Roman numeral; earned levels repeat I-X for each title.
         private static readonly string[] ClassLevelSuffixes = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 
-        public static string GetName(RaidsClassType classType)
+        public static string GetName(RaidsClassType classType, int level)
         {
-            return classType switch
-            {
-                RaidsClassType.FieldMedic => "Field Medic",
-                _ => classType.ToString()
-            };
+            int index = (int)classType;
+            if (index < 0 || index >= DisplayNames.Length || level < 0 || level > RaidsCustomMode.MAX_CLASS_LEVEL)
+                return "Unknown";
+            int tier = level > 0 ? (level - 1) / LevelsPerDisplayTier : 0;
+            return DisplayNames[index][tier];
         }
 
         public static string GetLevelSuffix(int level)
         {
-            return level >= 0 && level < ClassLevelSuffixes.Length ? ClassLevelSuffixes[level] : string.Empty;
+            if (level == 0) return string.Empty;
+            if (level < 0 || level > RaidsCustomMode.MAX_CLASS_LEVEL) return "--";
+            return ClassLevelSuffixes[(level - 1) % LevelsPerDisplayTier + 1];
         }
     }
 }

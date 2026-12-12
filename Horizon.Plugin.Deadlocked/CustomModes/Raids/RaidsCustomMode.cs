@@ -112,9 +112,9 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids
                 var account = GetBank(client, initialize: false)?.Account ?? new RaidsAccount();
                 var level = RaidsAccount.GetAccountLevelFromXp(account.Experience) + 1;
                 var raidsClass = account.GetEquippedClass() ?? RaidsClasses.Definitions[0];
-                var className = RaidsClasses.GetName(raidsClass.ClassType);
                 var classXp = account.ClassStats?.GetValueOrDefault(raidsClass.ClassType)?.Experience ?? 0;
                 var classLevel = raidsClass.GetClassLevelFromXp(classXp);
+                var className = RaidsClasses.GetName(raidsClass.ClassType, classLevel);
                 var levelSuffix = RaidsClasses.GetLevelSuffix(classLevel);
                 var classSuffix = levelSuffix.Length > 0 ? $" {levelSuffix}" : String.Empty;
 
