@@ -6,9 +6,10 @@ using System.Linq;
 
 namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
 {
+    [JsonConverter(typeof(RaidsBank.ClassMigrationConverter))]
     public partial class RaidsBank
     {
-        public const int RAIDS_BANK_VERSION = 10;
+        public const int RAIDS_BANK_VERSION = 11;
 
         public int Version { get; set; } = 0;
         public RaidsInventory Inventory { get; set; } = new RaidsInventory();
@@ -194,9 +195,9 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
         {
             while (Version < RAIDS_BANK_VERSION)
             {
-                ++Version;
+                int nextVersion = Version + 1;
 
-                switch (Version)
+                switch (nextVersion)
                 {
                     case 1: // remove XP mods, implement 0.2 global damage scale mult
                         {
@@ -263,7 +264,14 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
                             }
                             break;
                         }
+                    case UnifiedClassesVersion: // shared class progression and refunded grid allocations
+                        {
+                            MigrateClassProgression();
+                            break;
+                        }
                 }
+
+                Version = nextVersion;
             }
         }
     }

@@ -26,7 +26,8 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids
         private static RaidsBank GetBank(ClientObject client, bool initialize = true)
         {
             var bank = Player.GetPlayerMetadata(client)?.RaidsBank;
-            if (initialize && bank?.Initialize() == true)
+            bool migrate = bank?.Initialized == true && bank.Version < RaidsBank.RAIDS_BANK_VERSION;
+            if ((initialize || migrate) && bank?.Initialize() == true)
                 Player.SavePlayerMetadata(client);
 
             return bank;
