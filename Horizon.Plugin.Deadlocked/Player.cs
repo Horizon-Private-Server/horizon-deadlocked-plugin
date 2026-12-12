@@ -214,9 +214,21 @@ namespace Horizon.Plugin.Deadlocked
                     // Never replace unreadable saved data with a fresh account.
                     Plugin.Host.Log(DotNetty.Common.Internal.Logging.InternalLogLevel.ERROR,
                         $"Unable to load player metadata for account {client.AccountId}; saved metadata was preserved. {exception}");
+                    
+                    // kick client
+                    client.Queue(new RT.Models.RT_MSG_SERVER_SYSTEM_MESSAGE
+                    {
+                        Severity = 200,
+                        EncodingType = 1,
+                        LanguageType = 2,
+                        EndOfMessage = true,
+                        Message = "Your saved data could not be loaded. You have been disconnected to protect your progress. Please log in again. If the problem persists, contact Horizon support."
+                    });
+                    client.ForceDisconnect();
                     throw;
                 }
             }
+
             if (metadata == null)
                 metadata = new PlayerMetadata();
 
