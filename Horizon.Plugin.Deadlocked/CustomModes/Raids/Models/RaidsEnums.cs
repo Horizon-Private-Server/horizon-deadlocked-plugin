@@ -76,6 +76,14 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
         AlphaImpact = 44,
         BloodFrenzy = 45,
         Ironclad = 46,
+        AlphaJackpot = 47,
+        EnergyShield = 48,
+        ShieldRecharge = 49,
+        ShieldRecovery = 50,
+        ShieldField = 51,
+        FieldRadius = 52,
+        FieldRecharge = 53,
+        FieldDuration = 54,
     };
 
     public enum RaidsClassType
