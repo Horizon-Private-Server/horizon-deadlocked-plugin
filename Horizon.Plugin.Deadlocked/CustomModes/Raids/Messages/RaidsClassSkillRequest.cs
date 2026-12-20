@@ -14,19 +14,24 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Messages
         public override bool SkipEncryption { get => true; set { } }
 
         public RaidsClassType ClassType { get; set; }
-        public int CellIndex { get; set; }
+        public ushort CellIndex { get; set; }
+        public bool Purchased { get; set; }
 
         public override void Deserialize(MessageReader reader)
         {
             base.Deserialize(reader);
             ClassType = (RaidsClassType)reader.ReadInt32();
-            CellIndex = reader.ReadInt32();
+            CellIndex = reader.ReadUInt16();
+            Purchased = reader.ReadByte() != 0;
+            reader.ReadByte(); // reserved alignment byte
         }
 
         protected override void SerializePayload(MessageWriter writer)
         {
             writer.Write((int)ClassType);
             writer.Write(CellIndex);
+            writer.Write((byte)(Purchased ? 1 : 0));
+            writer.Write((byte)0);
         }
     }
 }

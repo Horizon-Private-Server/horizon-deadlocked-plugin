@@ -12,7 +12,7 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
         public ulong Experience { get; set; }
         public byte[] PurchasedCellsMask { get; set; } = new byte[PURCHASED_CELLS_MASK_BYTES];
 
-        public bool PurchaseCell(int cellIndex)
+        public bool SetCellPurchased(int cellIndex, bool purchased)
         {
             // bound the storage write; the client owns purchase eligibility
             if (cellIndex < 0 || cellIndex >= GRID_CELL_COUNT) return false;
@@ -24,7 +24,11 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
                 PurchasedCellsMask = mask;
             }
 
-            PurchasedCellsMask[cellIndex / 8] |= (byte)(1 << (cellIndex % 8));
+            var cellMask = (byte)(1 << (cellIndex % 8));
+            if (purchased)
+                PurchasedCellsMask[cellIndex / 8] |= cellMask;
+            else
+                PurchasedCellsMask[cellIndex / 8] &= (byte)~cellMask;
             return true;
         }
 

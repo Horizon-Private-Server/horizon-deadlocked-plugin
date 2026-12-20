@@ -62,7 +62,7 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids
             var bank = GetBank(client, initialize: false);
             if (bank == null) return;
             var stats = bank.Account.GetClassStats(request.ClassType);
-            if (!stats.PurchaseCell(request.CellIndex)) return;
+            if (!stats.SetCellPurchased(request.CellIndex, request.Purchased)) return;
 
             Player.SavePlayerMetadata(client);
         }
