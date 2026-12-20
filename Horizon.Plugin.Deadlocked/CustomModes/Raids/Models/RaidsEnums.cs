@@ -85,6 +85,7 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
         FieldRecharge = 53,
         FieldDuration = 54,
         DamageField = 55,
+        HackingSpeed = 56,
     };
 
     public enum RaidsClassType
