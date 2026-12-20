@@ -87,6 +87,7 @@ namespace Horizon.Plugin.Deadlocked.CustomModes.Raids.Models
         DamageField = 55,
         HackingSpeed = 56,
         HackingField = 57,
+        HoloshieldSlowdown = 58,
     };
 
     public enum RaidsClassType
