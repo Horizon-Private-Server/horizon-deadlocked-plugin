@@ -79,7 +79,8 @@ namespace Horizon.Plugin.Deadlocked
         Acid,
         Shock,
         WillOWisp,
-        Lightfoot
+        Lightfoot,
+        Slag
     }
 
     public static class Constants
